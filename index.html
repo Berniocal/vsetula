@@ -308,8 +308,8 @@ body.dark .sunday-period-btn{background:#30291f}
     <aside class="card archive-side">
       <h2>Neděle</h2>
       <div class="cycles">
-        <button class="cycle-btn active" data-cycle="A">Cyklus A</button>
-        <button class="cycle-btn" data-cycle="B">Cyklus B</button>
+        <button class="cycle-btn" data-cycle="A">Cyklus A</button>
+        <button class="cycle-btn active" data-cycle="B">Cyklus B</button>
         <button class="cycle-btn" data-cycle="C">Cyklus C</button>
       </div>
       <div id="sundayList" class="sunday-list"></div>
@@ -372,7 +372,9 @@ const SUNDAYS = {
     {id:"A-33-ordinary-2026",title:"33. neděle v mezidobí",date:"15. 11. 2026",gospel:"Mt 25,14–30",videoEmbed:"https://www.youtube-nocookie.com/embed/PAWcOdCusSA"},
     {id:"A-christ-king-2026",title:"Slavnost Ježíše Krista Krále",date:"22. 11. 2026",gospel:"Mt 25,31–46",videoEmbed:"https://www.youtube-nocookie.com/embed/TDJmmYW_Qr8"}
   ],
-  B:[],
+  B:[
+    {id:"B-advent-01-2026",title:"1. neděle adventní",date:"29. 11. 2026",gospel:"Mk 13,33–37",videoEmbed:"https://www.youtube-nocookie.com/embed/V9q4dANvv4Q"}
+  ],
   C:[]
 };
 
@@ -391,6 +393,7 @@ function videosForSection(book,chapter,section){
 }
 
 function sundayPeriod(s){
+  if(s.id.includes("-advent-")) return "Adventní doba";
   if(s.id.includes("-lent-")) return "Postní doba";
   if(s.id.includes("-palm-")) return "Svatý týden";
   if(s.id.includes("-easter-") || s.id.includes("-ascension-") || s.id.includes("-pentecost-")) return "Velikonoční doba";
@@ -629,7 +632,7 @@ function renderBible(){
   }
 }
 
-let currentCycle="A";
+let currentCycle="B";
 function renderSundayList(selectedId=null){
   const list=document.getElementById("sundayList");
   const entries=SUNDAYS[currentCycle];
@@ -644,7 +647,7 @@ function renderSundayList(selectedId=null){
   const openPeriod=sundayPeriod(selected);
   const currentPeriod=sundayPeriod(latestSunday(entries));
   const mobile=window.matchMedia("(max-width: 820px)").matches;
-  const order=["Mezidobí po Vánocích","Postní doba","Svatý týden","Velikonoční doba","Mezidobí po Velikonocích"];
+  const order=["Adventní doba","Mezidobí po Vánocích","Postní doba","Svatý týden","Velikonoční doba","Mezidobí po Velikonocích"];
   const groups=Object.groupBy ? Object.groupBy(entries,sundayPeriod) : entries.reduce((acc,s)=>((acc[sundayPeriod(s)] ||= []).push(s),acc),{});
 
   list.innerHTML=order.filter(period=>groups[period]?.length).map(period=>`
