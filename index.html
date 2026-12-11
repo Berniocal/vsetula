@@ -374,22 +374,26 @@ const SUNDAYS = {
   ],
   B:[
     {id:"B-advent-01-2026",title:"1. neděle adventní",date:"29. 11. 2026",gospel:"Mk 13,33–37",videoEmbed:"https://www.youtube-nocookie.com/embed/V9q4dANvv4Q"},
-    {id:"B-advent-02-2026",title:"2. neděle adventní",date:"6. 12. 2026",gospel:"Mk 1,1–8",videoEmbed:"https://www.youtube-nocookie.com/embed/t8sIoX5lLZg"}
+    {id:"B-advent-02-2026",title:"2. neděle adventní",date:"6. 12. 2026",gospel:"Mk 1,1–8",videoEmbed:"https://www.youtube-nocookie.com/embed/t8sIoX5lLZg"},
+    {id:"B-advent-03-2026",title:"3. neděle adventní – Gaudete",date:"13. 12. 2026",gospel:"Jan 1,6–8.19–28",videoEmbed:"https://www.youtube-nocookie.com/embed/KezU8jv8Id0"}
   ],
   C:[]
 };
 
 function parseGospelRef(ref){
-  const m=ref.match(/^(Mt|Mk|Lk|Jan)\s+(\d+),(\d+)[–-](?:(\d+),)?(\d+)$/);
+  const m=ref.match(/^(Mt|Mk|Lk|Jan)\s+(\d+),(\d+)[–-](?:(\d+),)?(\d+)(?:\.(\d+)[–-](\d+))?$/);
   if(!m)return null;
   const book={Mt:"MAT",Mk:"MRK",Lk:"LUK",Jan:"JHN"}[m[1]];
-  return {book,startChapter:Number(m[2]),startVerse:Number(m[3]),endChapter:m[4]?Number(m[4]):Number(m[2]),endVerse:Number(m[5])};
+  const first={startChapter:Number(m[2]),startVerse:Number(m[3]),endChapter:m[4]?Number(m[4]):Number(m[2]),endVerse:Number(m[5])};
+  const ranges=[first];
+  if(m[6]) ranges.push({startChapter:first.endChapter,startVerse:Number(m[6]),endChapter:first.endChapter,endVerse:Number(m[7])});
+  return {book,...first,ranges};
 }
 
 function videosForSection(book,chapter,section){
   return Object.values(SUNDAYS).flat().filter(s=>{
     const r=parseGospelRef(s.gospel);
-    return r && r.book===book && r.startChapter===chapter && section.verses.some(([n])=>n===r.startVerse);
+    return r && r.book===book && r.ranges.some(range=>range.startChapter===chapter && section.verses.some(([n])=>n===range.startVerse));
   });
 }
 
@@ -681,13 +685,15 @@ function gospelExcerpt(ref){
   if(!r)return "";
   const maps={MAT:MATTHEW_SECTIONS,MRK:MARK_SECTIONS,LUK:LUKE_SECTIONS,JHN:JOHN_SECTIONS};
   const out=[];
-  for(let chapter=r.startChapter;chapter<=r.endChapter;chapter++){
-    const sections=maps[r.book][chapter]||[];
-    const from=chapter===r.startChapter?r.startVerse:1;
-    const to=chapter===r.endChapter?r.endVerse:Infinity;
-    sections.flatMap(section=>section.verses)
-      .filter(([n])=>n>=from&&n<=to)
-      .forEach(([n,t])=>out.push('<span class="verse-inline"><sup class="verse-number">'+n+'</sup>'+t+' </span>'));
+  for(const range of r.ranges){
+    for(let chapter=range.startChapter;chapter<=range.endChapter;chapter++){
+      const sections=maps[r.book][chapter]||[];
+      const from=chapter===range.startChapter?range.startVerse:1;
+      const to=chapter===range.endChapter?range.endVerse:Infinity;
+      sections.flatMap(section=>section.verses)
+        .filter(([n])=>n>=from&&n<=to)
+        .forEach(([n,t])=>out.push('<span class="verse-inline"><sup class="verse-number">'+n+'</sup>'+t+' </span>'));
+    }
   }
   return out.join("");
 }
